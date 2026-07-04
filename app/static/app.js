@@ -61,7 +61,7 @@ function formatDate(value) {
 
 function formatScore(result) {
   if (result.best_score === null || result.best_score === undefined) {
-    return `<span class="score text-body-secondary">-</span><span class="text-body-secondary">No matching submissions</span>`;
+    return `<span class="score text-body-secondary">-</span>`;
   }
 
   const maxScore = result.max_score === null || result.max_score === undefined ? "?" : result.max_score;
@@ -72,8 +72,11 @@ function formatScore(result) {
     : "";
 
   return `
-    <span class="score ${full ? "text-success" : ""}">${result.best_score} / ${maxScore}</span>
-    <span class="text-body-secondary">${link} ${submittedAt}</span>
+    <div>
+      <span class="score ${full ? "text-success" : ""} d-inline">${result.best_score} / ${maxScore}</span>
+      <span class="ms-2">${link}</span>
+    </div>
+    <div class="text-body-secondary">${submittedAt}</div>
   `;
 }
 
@@ -93,8 +96,7 @@ function renderResults(payload) {
             return "<td>-</td>";
           }
           const error = result.error ? `<div class="text-danger">${escapeHtml(result.error)}</div>` : "";
-          const checked = `<div class="text-body-secondary">${result.submissions_checked} submissions, ${result.pages_checked} pages</div>`;
-          return `<td>${formatScore(result)}${checked}${error}</td>`;
+          return `<td>${formatScore(result)}${error}</td>`;
         })
         .join("");
       return `<tr><th>${escapeHtml(username)}</th>${cells}</tr>`;
