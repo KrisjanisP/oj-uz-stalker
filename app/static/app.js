@@ -1,8 +1,8 @@
 const REFRESH_INTERVAL_MS = 60_000;
 
 const state = {
-  usernames: ["edga1"],
-  tasks: ["IOI11_crocodile"],
+  usernames: ["Knight", "edga1", "maxkallai", "ricardsjansons", "diana", "liza", "madarat"],
+  tasks: ["IOI11_crocodile", "IOI14_wall", "IOI14_game", "IOI12_scrivener", "BOI17_railway"],
   startAt: "",
   endAt: "",
   loading: false,
@@ -10,11 +10,12 @@ const state = {
 };
 
 const elements = {
+  html: document.documentElement,
   refreshButton: document.getElementById("refreshButton"),
   configButton: document.getElementById("configButton"),
-  configDialog: document.getElementById("configDialog"),
-  closeConfigButton: document.getElementById("closeConfigButton"),
+  configModal: document.getElementById("configModal"),
   configForm: document.getElementById("configForm"),
+  darkThemeSwitch: document.getElementById("darkThemeSwitch"),
   usernamesInput: document.getElementById("usernamesInput"),
   tasksInput: document.getElementById("tasksInput"),
   startInput: document.getElementById("startInput"),
@@ -60,7 +61,7 @@ function formatDate(value) {
 
 function formatScore(result) {
   if (result.best_score === null || result.best_score === undefined) {
-    return `<span class="score missing">-</span><span class="muted">No matching submissions</span>`;
+    return `<span class="score text-body-secondary">-</span><span class="text-body-secondary">No matching submissions</span>`;
   }
 
   const maxScore = result.max_score === null || result.max_score === undefined ? "?" : result.max_score;
@@ -71,13 +72,13 @@ function formatScore(result) {
     : "";
 
   return `
-    <span class="score ${full ? "full" : ""}">${result.best_score} / ${maxScore}</span>
-    <span class="muted">${link} ${submittedAt}</span>
+    <span class="score ${full ? "text-success" : ""}">${result.best_score} / ${maxScore}</span>
+    <span class="text-body-secondary">${link} ${submittedAt}</span>
   `;
 }
 
 function renderEmpty(message) {
-  elements.results.innerHTML = `<div style="padding: 1rem" class="muted">${escapeHtml(message)}</div>`;
+  elements.results.innerHTML = `<div class="p-3 text-body-secondary">${escapeHtml(message)}</div>`;
 }
 
 function renderResults(payload) {
@@ -91,8 +92,8 @@ function renderResults(payload) {
           if (!result) {
             return "<td>-</td>";
           }
-          const error = result.error ? `<div class="error">${escapeHtml(result.error)}</div>` : "";
-          const checked = `<div class="muted">${result.submissions_checked} submissions, ${result.pages_checked} pages</div>`;
+          const error = result.error ? `<div class="text-danger">${escapeHtml(result.error)}</div>` : "";
+          const checked = `<div class="text-body-secondary">${result.submissions_checked} submissions, ${result.pages_checked} pages</div>`;
           return `<td>${formatScore(result)}${checked}${error}</td>`;
         })
         .join("");
@@ -101,7 +102,7 @@ function renderResults(payload) {
     .join("");
 
   elements.results.innerHTML = `
-    <table>
+    <table class="table table-striped table-hover align-middle mb-0 score-table">
       <thead>
         <tr><th>Username</th>${header}</tr>
       </thead>
@@ -170,13 +171,13 @@ function startAutoRefresh() {
   state.timer = setInterval(refreshResults, REFRESH_INTERVAL_MS);
 }
 
+function setTheme(darkTheme) {
+  elements.html.setAttribute("data-bs-theme", darkTheme ? "dark" : "light");
+  elements.darkThemeSwitch.checked = darkTheme;
+}
+
 elements.configButton.addEventListener("click", () => {
   updateDialogFromState();
-  elements.configDialog.showModal();
-});
-
-elements.closeConfigButton.addEventListener("click", () => {
-  elements.configDialog.close();
 });
 
 elements.configForm.addEventListener("submit", (event) => {
@@ -185,12 +186,16 @@ elements.configForm.addEventListener("submit", (event) => {
   state.tasks = splitValues(elements.tasksInput.value);
   state.startAt = elements.startInput.value;
   state.endAt = elements.endInput.value;
-  elements.configDialog.close();
+  bootstrap.Modal.getOrCreateInstance(elements.configModal).hide();
   refreshResults();
 });
 
 elements.refreshButton.addEventListener("click", refreshResults);
+elements.darkThemeSwitch.addEventListener("change", () => {
+  setTheme(elements.darkThemeSwitch.checked);
+});
 
+setTheme(false);
 renderEmpty("Using example config. Open the cogwheel to edit it.");
 startAutoRefresh();
 refreshResults();
