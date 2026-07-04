@@ -1,0 +1,6 @@
+beautifulsoup4
+fastapi
+httpx
+pydantic
+pytest
+uvicorn[standard]

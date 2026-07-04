@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>oj.uz stalker</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>oj.uz stalker</h1>
+        <p id="subtitle">Configure handles, tasks, and date interval to scrape best scores.</p>
+      </div>
+      <div class="actions">
+        <button id="refreshButton" type="button">Refresh</button>
+        <button id="configButton" class="icon-button" type="button" aria-label="Configuration">⚙</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="status-card">
+        <div>
+          <strong>Status:</strong>
+          <span id="statusText">Waiting for configuration.</span>
+        </div>
+        <div>
+          <strong>Last refresh:</strong>
+          <span id="lastRefresh">never</span>
+        </div>
+      </section>
+
+      <section class="table-card">
+        <div id="results"></div>
+      </section>
+    </main>
+
+    <dialog id="configDialog">
+      <form id="configForm" method="dialog">
+        <div class="dialog-header">
+          <h2>Configuration</h2>
+          <button id="closeConfigButton" class="plain-button" type="button" aria-label="Close">×</button>
+        </div>
+
+        <label>
+          Usernames
+          <textarea id="usernamesInput" rows="5" placeholder="edga1&#10;another_handle"></textarea>
+        </label>
+
+        <label>
+          Tasks
+          <textarea id="tasksInput" rows="5" placeholder="IOI11_crocodile&#10;IOI13_wombats"></textarea>
+        </label>
+
+        <div class="date-grid">
+          <label>
+            From
+            <input id="startInput" type="datetime-local" />
+          </label>
+          <label>
+            To
+            <input id="endInput" type="datetime-local" />
+          </label>
+        </div>
+
+        <p class="hint">
+          Separate values with newlines, commas, or spaces.
+          Configuration is kept only in this page session.
+        </p>
+
+        <div class="dialog-actions">
+          <button id="applyConfigButton" type="submit">Apply and refresh</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
